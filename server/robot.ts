@@ -29,6 +29,7 @@ type Robot = ReturnType<typeof robot>
 /** Everyone tries each move; the server only accepts it from whoever is allowed to make it. */
 async function solve(team: Robot[]) {
   const c = CASES.find((x) => x.id === team[0].v.case.id)!, at = team[0].v.step
+  for (const r of team) await r.until((v) => v.step === at, `chapter ${at + 1} to reach everyone`)
   for (const x of solution(c.steps[at])) { for (const r of x.a === 'switch' ? team : [team[0]]) if (x.a !== 'switch' || (r.v.body?.t === 'lights' && r.v.body.switches[x.i].mine)) r.act(x); await wait(90) }
   await team[0].until((v) => v.solved, `chapter ${at + 1} to be solved`)
 }
@@ -56,7 +57,7 @@ await Promise.all(CASES.map(async (c, n) => {
     const made = await a.send('create', { caseId: c.id, mode: 'team' }); if (!made.ok) throw new Error(made.error)
     const j = await b.send('join', { code: made.code }); if (!j.ok) throw new Error(j.error)
     await a.until((v) => v.players.length === 2, 'the second player'); a.s.emit('start', {})
-    await b.until((v) => v.phase === 'play', 'the start')
+    for (const r of [a, b]) await r.until((v) => v.phase === 'play', 'the start')
     while (a.v.phase === 'play') {
       const at = a.v.step
       if (at === 2) { b.s.disconnect(); await a.until((v) => !v.players[1].online, 'the dropped player to show as away'); b.s.connect(); await wait(150); const back = await b.send('join', { code: made.code, peek: true }); if (!back.ok) throw new Error('could not come back: ' + back.error) }
