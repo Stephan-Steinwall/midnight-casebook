@@ -35,7 +35,13 @@ export function createApp(store: Store, pages?: (req: IncomingMessage, res: Serv
     if ((live.get(r.code)?.rev ?? r.rev) > r.rev) return // something newer has already gone out
     for (const [sid, s] of here(r.code)) { const seat = r.players.findIndex((p) => p.id === s.id); if (seat >= 0) io.to(sid).emit('room', view(c, r, seat, n)) }
   }
-  store.onRoom = (r) => { const cur = live.get(r.code); if (cur && r.rev > cur.rev) { live.set(r.code, r); void show(r) } }
+  /** Takes in a version of a room. Another server's newer one may overtake the answer to our own save, so older ones are dropped. */
+  function learn(r: Room) {
+    const cur = live.get(r.code)
+    if ((cur && cur.rev >= r.rev) || !here(r.code).length) return
+    live.set(r.code, r); void show(r)
+  }
+  store.onRoom = learn
   store.onLens = (code, l) => { if (l.from !== me) for (const [sid] of here(code)) io.to(sid).volatile.emit('lens', { seat: l.seat, x: l.x, y: l.y }) }
 
   /** Changes a room safely: one at a time here, and retried if another server got there first. `f` returns false for "leave it as it was". */
@@ -48,7 +54,7 @@ export function createApp(store: Store, pages?: (req: IncomingMessage, res: Serv
         if (f(r) === false) return cur
         if (cur.phase === 'play') r.ms += Math.min(now - cur.touched, BEAT + 5000) // time nobody was here is not counted
         r.touched = now; r.rev = cur.rev + 1
-        if (await store.save(r, cur.rev)) { if (live.has(code) || here(code).length) live.set(code, r); void show(r); return r }
+        if (await store.save(r, cur.rev)) { learn(r); return r }
         await new Promise((ok) => setTimeout(ok, 10 + randomInt(30) * i))
       }
       throw new Error('room too busy: ' + code)

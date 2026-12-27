@@ -41,7 +41,7 @@ Any host that runs plain Node.js also works: build with `npm install && npm run 
     npm run test:online    robots play every case over the network (start the game first)
     npm run robot -- CODE  a robot partner joins your room; type "go 5" in the chat to skip to chapter 5
 
-To test as Vercel runs it, start `npm run two-servers`, then run the robots with `URL=http://localhost:3101,http://localhost:3102`.
+To test as Vercel runs it, start `npm run two-servers`, then run the robots with `URL=http://localhost:3101,http://localhost:3102`, and `npm run test:agree`, which checks that players on different servers always see the same thing.
 
 ## Add a case
 

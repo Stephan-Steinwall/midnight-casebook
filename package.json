@@ -14,6 +14,7 @@
     "test:online": "tsx server/robot.ts",
     "robot": "tsx server/robot.ts",
     "two-servers": "tsx server/two-servers.ts",
+    "test:agree": "tsx server/agree.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
