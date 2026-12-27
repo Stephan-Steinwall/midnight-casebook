@@ -1,0 +1,51 @@
+import type { Case } from '../types.ts'
+
+export default {
+  id: 'keepers-log', title: 'The Keeper’s Last Log', place: 'Trew’s Point, Cornwall', year: 1902, crime: 'Disappearance', level: 2, mins: '15 to 20',
+  blurb: 'The lighthouse went dark, a ship struck the rocks, and the keeper is gone. Then a light begins to blink from the shore.',
+  pal: { bg: '#123247', deep: '#0a2030', wall: '#5b7482', wall2: '#6c8694', floor: '#4a4f57', accent: '#cf3f26', light: '#ffe59a' },
+  suspects: [
+    { name: 'Jory Pascoe', role: 'The assistant keeper', look: { skin: '#e6b49c', hair: '#c07a35', coat: '#27405f', cut: 'cap' }, says: 'It was my night off. If I’d been there the lamp would never have gone out. I’ll carry that.', note: 'A sailor since he was twelve. He weeps when he talks about old Elias.' },
+    { name: 'Widow Nance', role: 'Lost her husband on these rocks', look: { skin: '#f0c6b4', hair: '#8c8790', coat: '#1c1a26', cut: 'veil' }, says: 'Every wreck on this shore is my Daniel all over again. I pray for the lamp every night.', note: 'She lights a candle for the drowned each evening. Her boots are dry.' },
+    { name: 'Captain Rourke', role: 'Runs the salvage boat', look: { skin: '#d9a184', hair: '#3a2a22', coat: '#5a3a2a', cut: 'captain', extra: ['beard'] }, says: 'I make my living from wrecks. I don’t make the wrecks.', note: 'A seafaring man all his life. He signed the pledge and has not touched ale in ten years.' },
+    { name: 'Rev. Penrose', role: 'The parish priest', look: { skin: '#f3cdb8', hair: '#d8cfc4', coat: '#17151c', cut: 'short', extra: ['collar', 'glasses'] }, says: 'I have been collecting for the chapel roof for six years. The Lord sends patience, if not slates.', note: 'He has never been to sea. The hem of his cassock is stiff with **salt**.' },
+  ],
+  steps: [
+    { t: 'story', title: 'The dark lamp', lines: ['You are rowed out at first light. The *Marigold* lies on the rocks with her back broken. By a miracle, everyone aboard is alive.', '“She was carrying coin for the bank at Truro,” shouts Jory Pascoe over the wind. “And the coin is gone. So is Elias Trew. Thirty years he kept this light, and it never failed once.”', 'He points up at the tower. “Not until last night.”'] },
+    { t: 'scene', title: 'The lamp room', lead: 'Salt on the windows, brass everywhere, and a cold lamp.', back: 'stone',
+      decor: [['window', 90, 70, 1], ['table', 330, 390, 1.1], ['shelf', 830, 60, 1]],
+      items: [
+        ['book', 370, 344, 1, 'The log book', 'The last entry is unfinished: “Lamp failing. The oil is wrong. **Somebody on the causeway with a lantern.** Going down to”'],
+        ['can', 640, 470, 1.1, 'The oil can', 'It should be full of lamp oil. You wet a finger and taste it. **Sea water.**'],
+        ['clock', 500, 302, 1, 'The tide clock', 'High water last night was at **twenty past nine**.'],
+        ['telescope', 70, 392, 1.6, 'The telescope', 'It is trained on the shore, not the sea. In the eyepiece you can see the chapel, the inn and the boathouse.'],
+        ['boots', 180, 510, 1, 'Wet boots', 'A small, neat pair of town shoes, left behind by someone in a hurry. **No sailor would wear these.**'],
+        ['safe', 720, 300, 1, 'The oil store', 'An iron door with three number wheels. Somebody has shut something inside.'],
+        ['lantern', 270, 420, 1, 'An empty hook', 'Elias’s signal lantern is missing. Wherever he went, he took it with him.']],
+      done: ['No accident', 'Somebody swapped the oil, and Elias saw them coming.'] },
+    { t: 'time', title: 'The causeway', lead: 'The lighthouse can only be reached on foot when the tide uncovers the causeway. What is the **earliest** anyone could have crossed?', start: 560, answer: 50,
+      cards: [['The tide clock says high water was at twenty past nine.'], ['Painted on the harbour wall: “Causeway dry from three and a half hours after high water.”']],
+      done: ['Ten to one', 'So the visitor crossed at about **12:50**, just after midnight. The Marigold struck at half past one.'], note: 'The visitor crossed the causeway at **12:50**.' },
+    { t: 'talk', title: 'Question the village', lead: 'Four people with reasons to watch the sea.' },
+    { t: 'grid', title: 'Ten to one in the morning', lead: 'Each of them was in a different place.', cols: ['Chapel', 'Harbour inn', 'Boathouse', 'Causeway'], answer: { 'Jory Pascoe': 'Harbour inn', 'Widow Nance': 'Chapel', 'Captain Rourke': 'Boathouse', 'Rev. Penrose': 'Causeway' },
+      clues: [
+        ['A woman was praying alone in the chapel.', (p) => p['Widow Nance'] === 'Chapel'],
+        ['Whoever crossed the causeway wore town shoes. It was not a sailor.', (p) => p['Jory Pascoe'] !== 'Causeway' && p['Captain Rourke'] !== 'Causeway'],
+        ['Captain Rourke has not set foot in an inn for ten years.', (p) => p['Captain Rourke'] !== 'Harbour inn'],
+        ['The landlord never saw the Reverend that night.', (p) => p['Rev. Penrose'] !== 'Harbour inn']],
+      done: ['One of them is missing from the shore', 'Widow Nance remembers something. “I was alone in the chapel all night. I thought the Reverend would come. He always comes.”'], note: 'At 12:50 the Reverend was **not in his own chapel**.' },
+    { t: 'code', title: 'The oil store', lead: 'Three wheels. Elias set them to the one number he would never forget.', answer: '259',
+      cards: [['Scratched on the door: “My own signal. First the long flashes, then the short, then the seconds of dark.”'], ['From the Pilot’s Guide: “Trew’s Point shows five short flashes after two long ones, then nine seconds of darkness.”']],
+      done: ['The store grinds open', 'The good oil is inside, every drop. Behind it, dropped in the dark, is a **hymn sheet**. On the back someone has written: “Marigold, Thursday night, coin for Truro.” Under that: “**Roof fund: nothing left. Found out by Easter.**”'], note: 'A hymn sheet in the oil store: “Marigold, Thursday night, coin for Truro. **Roof fund: nothing left.**”' },
+    { t: 'cipher', title: 'A light from the shore', lead: 'Jory grabs your arm. Below the cliff a lantern is blinking, long and short.', mode: 'morse', key: '', text: 'ALIVE IN THE CAVE',
+      done: ['“Alive in the cave”', 'It is Elias! The tide cut him off, and it is rising again. The rescue boat cannot find the channel without the lamp.'], note: 'Elias signalled: **“Alive in the cave.”**' },
+    { t: 'lights', title: 'Light the lamp', lead: 'There are six burners and the valves are all linked. Get **every one** burning, quickly.', start: [true, false, false, true, false, false], switches: [[0, 1, 5], [1, 2], [0, 2, 3], [3, 4], [2, 4, 5], [5, 0]], done: ['The light swings out across the bay', 'You hear cheering from the boat. Half an hour later Elias Trew comes up the steps, blue with cold and very angry.'] },
+    { t: 'accuse', title: 'The accusation', lead: 'The whole village has climbed the hill to the chapel.', tip: 'Think about shoes, and about salt.',
+      qs: [
+        { q: 'Who put out the light?', opts: ['Jory Pascoe', 'Widow Nance', 'Captain Rourke', 'Rev. Penrose'], a: 3, why: 'Town shoes, salt on the cassock, and a hymn sheet in the oil store.' },
+        { q: 'How?', opts: ['Swapped the oil for sea water', 'Broke the glass', 'Bribed the keeper', 'Cut the wick'], a: 0, why: 'The can tasted of the sea, and the real oil was locked in the store.' },
+        { q: 'Why?', opts: ['Revenge for an old wreck', 'To sell the salvage', 'To steal the ship’s coin and refill the roof fund', 'To get Elias dismissed'], a: 2, why: 'He had spent six years of roof money, and Easter was coming.' }],
+      done: ['Nobody sings', 'The Reverend takes off his glasses and folds them. “I only meant her to run aground,” he says. “I told myself nobody would be hurt.”'] },
+  ],
+  ending: ['The coin was under the pulpit, still in the bank’s own bags. Every penny went to Truro, and the crew of the Marigold mended the chapel roof themselves.', 'Elias Trew finished his entry in the log: “Going down to see who it was. Saw. Lamp relit 7:40. Kettle on.”'],
+} satisfies Case as Case

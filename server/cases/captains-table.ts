@@ -1,0 +1,61 @@
+import type { Case } from '../types.ts'
+import { beside } from './util.ts'
+
+export default {
+  id: 'captains-table', title: 'The Captain’s Table', place: 'SS Halcyon, mid-Atlantic', year: 1929, crime: 'Murder', level: 3, mins: '18 to 25',
+  blurb: 'Five people drink from the same bottle on an ocean liner. Four of them are perfectly well.',
+  pal: { bg: '#0e4a52', deep: '#08323a', wall: '#d9c6ab', wall2: '#cbb594', floor: '#7a2f35', accent: '#c93f30', light: '#ffe7c2' },
+  suspects: [
+    { name: 'Mrs Vane', role: 'The wife', look: { skin: '#f0c6b4', hair: '#d9b46a', coat: '#2a5a6a', cut: 'bob', extra: ['band'] }, says: 'Cornelius never drank quickly. He liked to hold a glass and make people wait. It was a kind of power.', note: 'Her nose is badly sunburned. She gets nothing from his will, and has known that for years.' },
+    { name: 'Dr Ash', role: 'The ship’s doctor', look: { skin: '#e6b49c', hair: '#6a5a4a', coat: '#e4e6e8', cut: 'short', extra: ['glasses'] }, says: 'Prussic acid. Very quick. A bottle has been missing from my sick bay since Tuesday, and I reported it to the **Captain**.', note: 'He did report it, and wrote it in his own log. The Captain’s log does not mention it.' },
+    { name: 'Rita Gale', role: 'The singer', look: { skin: '#a8694a', hair: '#1a1014', coat: '#8a1f3a', cut: 'wave', extra: ['flower'] }, says: 'I knocked mine back in one, sugar, I had a show to do. Is that what saved me?', note: 'She drank hers at once. So did everyone else, except Vane.' },
+    { name: 'Captain Holm', role: 'Master of the Halcyon', look: { skin: '#e8a98c', hair: '#c9c2bb', coat: '#1a2238', cut: 'captain', extra: ['beard'] }, says: 'I have never lost a passenger in thirty years. I choose the wine for my table myself. And the ice.', note: 'There is a burn on his thumb, the kind you get from holding something **very cold**.' },
+    { name: 'Mr Stokes', role: 'The steward', look: { skin: '#f3cdb8', hair: '#2f2320', coat: '#b8bcc4', cut: 'slick', extra: ['bow'] }, says: 'I poured for all five from the one bottle, and dropped in the ice as I was told to. One lump each.', note: 'He was banned from the galley on Tuesday for dropping a tower of plates.' },
+  ],
+  steps: [
+    { t: 'story', title: 'A toast', lines: ['“To the *Halcyon*,” says Captain Holm, and five glasses go up.', 'Everyone drinks but Cornelius Vane, who owns the ship. He holds his glass, and talks. He talks for half an hour. Then he finishes the lot, looks faintly surprised, and falls face down in the sherbet.', '“Poison,” says Dr Ash. He sniffs the bottle, and then, to everybody’s horror, **takes a sip**. “But not in here. This is perfectly good champagne.”'] },
+    { t: 'scene', title: 'The first-class saloon', lead: 'The floor tilts a little, and then tilts back.', back: 'cabin',
+      decor: [['table', 200, 380, 1.5], ['chair', 90, 330, 1.1], ['chair', 620, 330, 1.1], ['lifebelt', 840, 90, 1]],
+      items: [
+        ['glass', 330, 324, 1.1, 'Vane’s glass', 'It smells of bitter almonds. The lump of ice has **melted completely**.'],
+        ['glass', 500, 324, 1.1, 'Another glass', 'Drained in one go. A lump of ice, hardly melted, still sits in the bottom. You hold it to the light. There is **a tiny drop of something cloudy frozen in the middle**.'],
+        ['bucket', 410, 312, 1.1, 'The ice bucket', 'Specially moulded lumps, one for each guest. They were made in the ship’s galley at **four o’clock** this afternoon.'],
+        ['letter', 270, 350, 0.9, 'The place cards', 'Five of them, swept on to the floor. Who sat where?'],
+        ['safe', 740, 400, 1, 'The Captain’s safe', 'Set into the panelling. Four number wheels.'],
+        ['ticket', 560, 530, 1.1, 'A radio slip', 'Taken down by Vane himself this morning, in Morse. He never had the chance to show it to anybody.']],
+      done: ['Not the bottle', 'You look at that cloudy drop for a long time.'] },
+    { t: 'order', title: 'Five place cards', lead: 'Put the guests back in their chairs along the table, from left to right.', unit: 'Chair', answer: ['Dr Ash', 'Rita Gale', 'Mr Vane', 'Mrs Vane', 'Captain Holm'],
+      clues: [
+        ['Mr Vane sat in the middle, as he always did.', (p) => p['Mr Vane'] === 3],
+        ['The Captain sat at one end.', (p) => [1, 5].includes(p['Captain Holm'])],
+        ['Rita sat between Mr Vane and the doctor.', (p) => beside(p['Rita Gale'], p['Mr Vane']) && beside(p['Rita Gale'], p['Dr Ash'])],
+        ['Mrs Vane sat immediately to her husband’s right.', (p) => p['Mrs Vane'] === p['Mr Vane'] + 1]],
+      done: ['Out of reach', 'The Captain sat two chairs away. He could not have touched that glass. He would not have needed to.'], note: 'The table: Ash, Gale, **Vane**, Mrs Vane, Holm. The Captain could not reach Vane’s glass.' },
+    { t: 'time', title: 'A lump of ice', lead: 'The poison was frozen in the heart of the ice. When did it reach the champagne?', start: 520, answer: 565,
+      cards: [['Mr Stokes: “I poured at **ten to nine**, on the dot. The ice went in at once.”'], ['Dr Ash tries it with a stopwatch: “A lump like this takes **thirty-five minutes** to melt to the middle.”']],
+      done: ['Twenty-five past nine', 'Every glass at the table was poisoned. Four people finished their drinks before it mattered.'], note: 'The poison was **inside the ice**, and came out at **9:25**. Everyone had it. Only Vane drank slowly.' },
+    { t: 'talk', title: 'Question the table', lead: 'Four people who have just learned how lucky they are, and one who already knew.' },
+    { t: 'grid', title: 'At four o’clock', lead: 'The ice was made in the galley at four. Who was where?', cols: ['Promenade deck', 'Galley', 'Sick bay', 'Lounge', 'Radio room'], answer: { 'Mrs Vane': 'Promenade deck', 'Dr Ash': 'Sick bay', 'Rita Gale': 'Lounge', 'Captain Holm': 'Galley', 'Mr Stokes': 'Radio room' },
+      clues: [
+        ['Mrs Vane spent the whole afternoon in the open air.', (p) => p['Mrs Vane'] === 'Promenade deck'],
+        ['Somebody was singing beautifully in the lounge. No man on this ship can hold a tune.', (p) => p['Rita Gale'] === 'Lounge' || p['Mrs Vane'] === 'Lounge'],
+        ['Mr Stokes has been banned from the galley since Tuesday.', (p) => p['Mr Stokes'] !== 'Galley'],
+        ['The Captain says he was in the radio room. The radio operator says he was not.', (p) => p['Captain Holm'] !== 'Radio room'],
+        ['Dr Ash was not in the galley, and nor was he in the radio room.', (p) => !['Galley', 'Radio room'].includes(p['Dr Ash'])],
+        ['Mr Stokes had no business in the sick bay, and did not go there.', (p) => p['Mr Stokes'] !== 'Sick bay']],
+      done: ['A captain in the kitchen', 'The cook thought it was charming, how much trouble he took over the ice.'], note: 'At four o’clock **Captain Holm** was in the galley, making ice.' },
+    { t: 'cipher', title: 'The radio slip', lead: 'A friend in New York sent this to Vane this morning.', mode: 'morse', key: '', text: 'HE MEANS TO SINK HER',
+      done: ['“He means to sink her”', 'You read it twice. Then you look out of the window, at the dark water, and at the two thousand lights reflected in it.'], note: 'The message to Vane: **“He means to sink her.”**' },
+    { t: 'code', title: 'The Captain’s safe', lead: 'Quickly now.', answer: '3874',
+      cards: [['Under the ship’s portrait: “**The seven seas. The eight bells of a full watch. The four points of the compass. Her three funnels.**”'], ['Inside the Captain’s cap: “Funnels first, for you see them first. Then the bells. The compass brings her home, last of all.”']],
+      done: ['The safe opens', 'There is an insurance policy on the *Halcyon*, with **Holm’s own name** on it. There is a chart as well, with a cross marked for tomorrow night, near no port at all. There is a lifeboat ticket for one.'], note: 'In the safe: an insurance policy in **Holm’s name**, and a chart marked for tomorrow night.' },
+    { t: 'accuse', title: 'The accusation', lead: 'The first officer has quietly locked the bridge.', tip: 'Who chose the ice?',
+      qs: [
+        { q: 'Who murdered Cornelius Vane?', opts: ['Mrs Vane', 'Dr Ash', 'Rita Gale', 'Captain Holm', 'Mr Stokes'], a: 3, why: 'He was in the galley when the ice was made, and lied about it. He also hid the theft of the poison.' },
+        { q: 'Where was the poison?', opts: ['In the champagne bottle', 'Painted on one glass', 'In the sherbet', 'Frozen inside the ice'], a: 3, why: 'The cloudy drop in the lump that had not melted.' },
+        { q: 'Why did nobody else die?', opts: ['They were given an antidote', 'They drank before the ice melted', 'They had different bottles', 'They only pretended to drink'], a: 1, why: 'It took thirty-five minutes to reach the poison. Only Vane kept his drink that long.' },
+        { q: 'Why was Vane killed?', opts: ['He was leaving his wife', 'He had sacked the steward', 'He knew the ship was going to be sunk', 'He owed the Captain money'], a: 2, why: '“He means to sink her.” The policy and the chart prove it.' }],
+      done: ['Captain Holm takes off his cap', '“He would have told them at breakfast,” he says. The first officer holds out his hand for the keys to the bridge.'] },
+  ],
+  ending: ['He knew that Vane never finished a drink in under half an hour, and that everybody else on board did. It was a murder that needed nothing but patience.', 'The *Halcyon* came into New York two days late, with two thousand people on deck, singing. Rita Gale started it.'],
+} satisfies Case as Case

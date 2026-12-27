@@ -1,0 +1,55 @@
+import type { Case } from '../types.ts'
+import { beside } from './util.ts'
+
+export default {
+  id: 'night-mail', title: 'The Night Mail', place: 'The Inverness sleeper', year: 1926, crime: 'Murder', level: 2, mins: '12 to 18',
+  blurb: 'A colonel is stabbed on a moving train. The corridor was watched all night, and nobody went near his door.',
+  pal: { bg: '#123a3c', deep: '#0a2628', wall: '#7a3b22', wall2: '#8f4a2c', floor: '#3c2a2a', accent: '#c2412d', light: '#ffe2a8' },
+  suspects: [
+    { name: 'Mrs Hart', role: 'Writes detective novels', look: { skin: '#eec0a8', hair: '#8a4a2a', coat: '#6b2f55', cut: 'cloche', extra: ['glasses'] }, says: 'A stabbing on a sleeper? My publisher would call it far-fetched. May I take notes?', note: 'Her hands are covered in green ink. She had never met the Colonel.' },
+    { name: 'Mr Crewe', role: 'Sells kitchen knives', look: { skin: '#e6b49c', hair: '#2f2320', coat: '#4a4a52', cut: 'bowler', extra: ['moustache'] }, says: 'Go on, count them. Forty-eight knives in the sample case, and forty-eight there are.', note: 'You count his sample knives. All forty-eight are there, and all are clean.' },
+    { name: 'Nurse Moon', role: 'Travelling to a new post', look: { skin: '#c98d6b', hair: '#2a1712', coat: '#dfe6ee', cut: 'nurse' }, says: 'I sleep lightly. One gets used to listening for people in the night.', note: 'She carries sleeping powders, and says two are missing from her bag since supper.' },
+    { name: 'Mr Gaunt', role: 'A retired actor', look: { skin: '#f0c6b4', hair: '#bdb6b0', coat: '#2c2a44', cut: 'wave', extra: ['scarf'] }, says: 'I have died in uniform on every stage in England, but I never wore one in earnest. Weak chest, you know.', note: 'He cups his cigarette inside his palm to hide the glow, the way soldiers learn to in a trench.' },
+  ],
+  steps: [
+    { t: 'story', title: 'Seven in the morning', lines: ['The night mail stands in a siding with its blinds down and snow on its roof.', '“Colonel Stroud, compartment 3,” says Bell, the attendant. “I took in his tea and there he was. Stabbed, and the bed hardly rumpled. His door was locked from the inside.”', '“I sat at the end of that corridor from midnight. Four other passengers, all in their berths. I heard one door in the night, at **about ten to two**. I’m ashamed to say I didn’t look up from my newspaper.”'] },
+    { t: 'scene', title: 'Compartment 3', lead: 'A narrow room of polished wood. The train rocked all night, and everything has slid a little.', back: 'train',
+      decor: [['berth', 60, 330, 1.15], ['door', 850, 130, 1], ['table', 520, 380, 0.9]],
+      items: [
+        ['window', 480, 80, 1, 'The window', 'Soot lies on the **inside** sill, and soot only blows in when a window is opened **in a tunnel**. There is a smear of blood on the strap. Something was thrown out into the dark.'],
+        ['teacup', 545, 338, 1, 'Cold cocoa', 'A bitter powder has settled at the bottom. Somebody wanted the Colonel to sleep very soundly.'],
+        ['rag', 640, 352, 1, 'The supper napkin', 'It is folded round a fork and a spoon. **The knife is missing.**'],
+        ['lock', 858, 268, 1, 'The connecting door', 'It leads to the next compartment along, the one with the **higher number**. The bolt was oiled today, on both sides.'],
+        ['gloves', 780, 500, 1, 'A grey glove', 'Dropped beside the connecting door. There is a trace of greasepaint in the fingertips.'],
+        ['book', 300, 384, 0.9, 'The Colonel’s notebook', 'The last page was written this evening, after supper. It is in cipher.'],
+        ['trunk', 100, 490, 1, 'The suitcase', 'Untouched. His money, watch and medals are all here. This was not a robbery.']],
+      done: ['A tidy murder', 'Drugged cocoa, a supper knife, a window opened in a tunnel. Now find out which tunnel.'] },
+    { t: 'time', title: 'Soot on the sill', lead: 'The knife went out of the window inside a tunnel. When did the train go through it?', start: 60, answer: 110,
+      cards: [['From the guard’s log: “Left Carlisle at five past one. Ran at a steady forty miles an hour.”'], ['From the railway map: there is only one tunnel after midnight. It lies thirty miles beyond Carlisle.']],
+      near: [[(m) => m === 95, 'That is thirty minutes. The train covers thirty miles at forty miles an hour.'], [(m) => m === 105, 'Forty minutes is a little short. Try the sum again.']], tip: 'At forty miles an hour, how long do ten miles take?',
+      done: ['Ten to two', 'The very moment Bell heard a door. Somebody was up and about at **1:50**.'], note: 'The knife was thrown out at **1:50**, when Bell heard a door.' },
+    { t: 'order', title: 'Who slept where', lead: 'Bell has lost the berth list. Work out who had each of the five compartments.', unit: 'Compartment', answer: ['Mr Crewe', 'Nurse Moon', 'Colonel Stroud', 'Mr Gaunt', 'Mrs Hart'],
+      clues: [
+        ['The Colonel had the middle compartment.', (p) => p['Colonel Stroud'] === 3],
+        ['Mrs Hart had a compartment at one end of the row.', (p) => [1, 5].includes(p['Mrs Hart'])],
+        ['Mr Gaunt complained of the Colonel snoring through the wall.', (p) => beside(p['Mr Gaunt'], p['Colonel Stroud'])],
+        ['Nurse Moon’s number was lower than the Colonel’s.', (p) => p['Nurse Moon'] < p['Colonel Stroud']],
+        ['Mr Crewe did not share a wall with the Colonel.', (p) => !beside(p['Mr Crewe'], p['Colonel Stroud'])],
+        ['Mrs Hart and Nurse Moon did not share a wall.', (p) => !beside(p['Mrs Hart'], p['Nurse Moon'])]],
+      done: ['The berth list, restored', 'Look again at where that oiled door leads.'], note: 'Compartments 1 to 5: Crewe, Moon, **Stroud**, Gaunt, Hart.' },
+    { t: 'cipher', title: 'The Colonel’s last page', lead: 'He wrote this at ten o’clock last night, after sharing a supper table with the other passengers.', mode: 'shift', key: '3', text: 'I KNOW HIM HE DESERTED',
+      done: ['“I know him. He deserted.”', 'Somebody at that supper table once ran from the Colonel’s regiment. In 1917 that meant a firing squad.'], note: 'The Colonel wrote: **“I know him. He deserted.”**' },
+    { t: 'talk', title: 'Question the passengers', lead: 'Four people, one coach, and nobody slept as well as they claim.' },
+    { t: 'liar', title: 'The door at ten to two', lead: 'Bell heard one corridor door. Everybody has something to say about it, and only one of them is lying.', ask: 'Who opened their door at 1:50?', truths: 3, answer: 'Nurse Moon',
+      statements: [['Mrs Hart', 'It was not me.', (c) => c !== 'Mrs Hart'], ['Mr Crewe', 'It was Nurse Moon.', (c) => c === 'Nurse Moon'], ['Nurse Moon', 'It was Mr Gaunt.', (c) => c === 'Mr Gaunt'], ['Mr Gaunt', 'Nurse Moon is lying.', (c) => c !== 'Mr Gaunt']],
+      done: ['Nurse Moon blushes', '“I went for hot water, and I didn’t like to say. I stood in that corridor from a quarter to two until two o’clock.” She looks up. “But I can tell you this. **Nobody else set foot in it.**”'], note: 'Nurse Moon stood in the corridor at 1:50. **Nobody else was in it.**' },
+    { t: 'accuse', title: 'The accusation', lead: 'The passengers are gathered in the dining car.', tip: 'If nobody used the corridor, how else could anyone reach compartment 3?',
+      qs: [
+        { q: 'Who killed Colonel Stroud?', opts: ['Mrs Hart', 'Mr Crewe', 'Nurse Moon', 'Mr Gaunt'], a: 3, why: 'He had compartment 4, his glove was by the connecting door, and he smokes like a man who has been in the trenches.' },
+        { q: 'How did the murderer reach him?', opts: ['Along the corridor', 'Through the connecting door', 'In at the window', 'Hidden under the berth'], a: 1, why: 'Nurse Moon was in the corridor and saw nobody. The connecting bolt had been oiled on both sides.' },
+        { q: 'What happened to the weapon?', opts: ['Returned to the sample case', 'Hidden in the cocoa tin', 'Thrown out in the tunnel', 'Left under the pillow'], a: 2, why: 'Soot inside the sill and blood on the strap. The supper knife went into the tunnel.' },
+        { q: 'Why?', opts: ['The Colonel had recognised a deserter', 'He owed the Colonel money', 'To steal the medals', 'A quarrel about snoring'], a: 0, why: 'The notebook says it: “I know him. He deserted.”' }],
+      done: ['The final curtain', '“Nine years,” says Gaunt quietly. “Nine years, and he knew me by the way I held a cigarette.” He straightens his scarf as if there were an audience.'] },
+  ],
+  ending: ['He stole two powders from Nurse Moon’s bag at supper and stirred them into the Colonel’s cocoa. At ten to two, with the tunnel roaring outside, he slipped through the connecting door.', 'The train pulls into Inverness five hours late. Mrs Hart is already on chapter three.'],
+} satisfies Case as Case

@@ -1,0 +1,57 @@
+import type { Case } from '../types.ts'
+import { beside, keyed } from './util.ts'
+
+export default {
+  id: 'clockmakers-will', title: 'The Clockmaker’s Will', place: 'Geneva', year: 1899, crime: 'Forgery', level: 3, mins: '20 to 25',
+  blurb: 'A dead clockmaker, two wills, and a workshop where every clock tells a different time. The hardest puzzles in the casebook.',
+  pal: { bg: '#3c3320', deep: '#262012', wall: '#5e6b4c', wall2: '#6c7a59', floor: '#6d4a2c', accent: '#b4501e', light: '#ffe09a' },
+  suspects: [
+    { name: 'Lisel', role: 'The daughter', look: { skin: '#f3cdb8', hair: '#c79a4a', coat: '#3f5a6a', cut: 'bun' }, says: 'Papa said the shop would always be mine. He said the clocks would tell me. I thought he was only wandering.', note: 'She can take a watch to pieces in the dark, and put it back together.' },
+    { name: 'Konrad', role: 'The nephew', look: { skin: '#e6b49c', hair: '#3a2a22', coat: '#6a3a3a', cut: 'wave', extra: ['moustache'] }, says: 'The new will gives me half? I’m as surprised as anybody. I thought Uncle couldn’t stand me.', note: 'He arrived from Basel an hour ago. The station master remembers him.' },
+    { name: 'Herr Fuchs', role: 'The notary', look: { skin: '#f0c6b4', hair: '#8a4a2a', coat: '#22242e', cut: 'short', extra: ['glasses', 'beard'] }, says: 'I witnessed the signature myself. By the cuckoo clock it was exactly seven. A notary notices such things.', note: 'His pen, his ink and his seal are all brand new. He keeps looking at the cuckoo clock.' },
+    { name: 'Frau Adler', role: 'The housekeeper', look: { skin: '#eec0a8', hair: '#a59c96', coat: '#4a4a5a', cut: 'bonnet' }, says: 'He never let anybody touch the cuckoo clock. “She’s fast,” he’d say, “but she’s honest.”', note: 'She found him, and stopped the cuckoo clock out of respect.' },
+  ],
+  steps: [
+    { t: 'story', title: 'Eleven clocks and a coffin', lines: ['Old Anton Bezel died yesterday at his workbench, at a great age, with a screwdriver in his hand. The doctor puts it at **half past five** in the afternoon. There is nothing suspicious about that.', 'What is suspicious is the will.', '“It turned up this morning,” says his daughter Lisel. “It says the shop must be **sold to the factory**, and the money divided. But Papa hated the factory. He made a different will, years ago. He told me it was safe. He just never told me *where*.”', 'Around you, eleven clocks tick, and no two of them agree.'] },
+    { t: 'scene', title: 'The workshop', lead: 'Everything here was made by hand, and most of it is moving.', back: 'workshop',
+      decor: [['bench', 260, 410, 1.1], ['shelf', 0, 50, 1], ['wallclock', 180, 80, 0.8], ['wallclock', 620, 60, 0.7], ['clock', 60, 480, 0.8]],
+      items: [
+        ['wallclock', 420, 70, 1.3, 'The cuckoo clock', 'Frau Adler stopped it when she found him. A card on the pendulum says: “**She runs fast, but she is honest.**”'],
+        ['letter', 330, 380, 1, 'The new will', '“Signed in my workshop on the day of my death, **as the cuckoo clock showed seven**. Witnessed by H. Fuchs, notary.” The ink is very black.'],
+        ['gear', 480, 340, 1, 'Five loose gears', 'They belong on five numbered pins beside the bench. Without them the big cabinet will not open.'],
+        ['bell', 610, 360, 1, 'A silent bell', 'A wire runs from it up the wall and into the back of the cuckoo clock. How odd.'],
+        ['safe', 790, 330, 1.1, 'The clockwork cabinet', 'A steel door driven by gears, with four number wheels. Anton built it himself.'],
+        ['candle', 710, 320, 0.9, 'Sealing wax', 'A fresh drip on the bench. Anton always used **red** wax. This is brown, the kind that lawyers buy.']],
+      done: ['Too neat by half', 'The new will is very exact about the time. You wonder how exact the clock was.'] },
+    { t: 'time', title: 'Fast, but honest', lead: 'The new will was signed when the cuckoo clock showed seven. What was the **real** time?', start: 420, answer: 360,
+      cards: [['Anton’s notes: “The cuckoo gains **ten minutes in every hour**.”', 'So for each real hour, her hands move seventy minutes.'], ['Frau Adler: “I set the cuckoo right every day, when the church strikes **noon**.”', 'The will was signed when the cuckoo showed **seven o’clock**.']],
+      near: [[(m) => m === 350, 'Close. But she gains ten minutes in every real hour, not every hour on her own dial.']], tip: 'From noon to seven the cuckoo’s hands moved 420 minutes. How many seventies is that?',
+      done: ['Six o’clock exactly', 'Anton Bezel died at half past five. He seems to have signed his will **half an hour after his own death**.'], note: 'The new will was signed at **6:00**. Anton died at **5:30**.' },
+    { t: 'order', title: 'Five gears, five pins', lead: 'Set the gears on the right pins to wind the cabinet.', unit: 'Pin', answer: ['Brass', 'Silver', 'Copper', 'Gold', 'Iron'],
+      clues: [
+        ['Iron goes on a pin at one end.', (p) => p.Iron === 1 || p.Iron === 5],
+        ['Gold goes right beside iron.', (p) => beside(p.Gold, p.Iron)],
+        ['Silver goes on the pin just to the right of brass.', (p) => p.Silver === p.Brass + 1],
+        ['Copper goes in the middle.', (p) => p.Copper === 3],
+        ['Brass must never touch copper.', (p) => !beside(p.Brass, p.Copper)]],
+      done: ['The gears bite', 'Something heavy turns inside the wall, and the number wheels unlock.'] },
+    { t: 'code', title: 'The clockwork cabinet', lead: 'Anton did not trust his memory, so he trusted the world instead.', answer: '6734',
+      cards: [['Engraved on the door: “**The seasons of the year. The days of the week. The hands of a clock that counts the seconds. The faces of a cube.**”'], ['Engraved underneath: “The cube goes first, for it stands firm. The week follows. The seasons close the door behind them.”']],
+      done: ['The cabinet opens', 'Inside is a bundle of letters from the **Helvetia Watch Factory**, addressed to Herr Fuchs, and delivered here by mistake. “Ten thousand francs to you, personally, on the day the old man’s shop is ours.”'], note: 'The factory promised Herr Fuchs **ten thousand francs** if it got the shop.' },
+    { t: 'talk', title: 'Question the heirs', lead: 'They have been reading the will to each other all morning.' },
+    { t: 'liar', title: 'Who brought the new will?', lead: 'It was found on the mat. **Only one of them is telling the truth** about how it got there.', ask: 'Who put the new will there?', truths: 1, answer: 'Herr Fuchs',
+      statements: [['Lisel', 'I think it was Konrad.', (c) => c === 'Konrad'], ['Konrad', 'It was Herr Fuchs.', (c) => c === 'Herr Fuchs'], ['Herr Fuchs', 'It was certainly not me.', (c) => c !== 'Herr Fuchs'], ['Frau Adler', 'Konrad is not telling the truth.', (c) => c !== 'Herr Fuchs']],
+      done: ['Herr Fuchs polishes his glasses', '“I may have… delivered it,” he says. “In my professional capacity.”'], note: '**Herr Fuchs** delivered the new will himself, and lied about it.' },
+    { t: 'lights', title: 'Wake the clocks', lead: 'Anton wired six clocks together. Get **all six** ticking at once and something will happen.', start: [false, false, true, false, true, false], switches: [[0, 2], [0, 1, 3], [1, 4], [2, 3, 5], [3, 4], [0, 5]], done: ['All together now', 'For the first time in years, every clock in the shop strikes at the same moment. The silent bell rings, and a slip of paper drops from the cuckoo’s beak.'] },
+    { t: 'cipher', title: 'The cuckoo’s message', lead: 'It is in the private alphabet that Anton and Lisel used when she was small.', mode: 'pigpen', key: keyed('CLOCK'), text: 'LOOK BEHIND THE CUCKOO',
+      done: ['“Look behind the cuckoo”', 'Lisel lifts the clock down. Taped to the wall is an envelope, sealed with **red** wax. It says: “To my Lisel, who can hear when they are wrong. The shop, and everything that ticks in it.”'], note: 'The real will was **behind the cuckoo clock**. It leaves everything to Lisel.' },
+    { t: 'accuse', title: 'The accusation', lead: 'Eleven clocks are ticking in perfect time.', tip: 'What could a dead man not have done?',
+      qs: [
+        { q: 'Who forged the new will?', opts: ['Lisel', 'Konrad', 'Herr Fuchs', 'Frau Adler'], a: 2, why: 'He witnessed a signature that never happened, delivered it himself, and used lawyer’s wax.' },
+        { q: 'What proves that it is false?', opts: ['The spelling', 'The signature is smudged', 'It was signed after Anton died', 'It has no date'], a: 2, why: 'The cuckoo showed seven, so it was really six. Anton had been dead for half an hour.' },
+        { q: 'What was the forger’s mistake?', opts: ['He trusted a clock that ran fast', 'He used the wrong name', 'He forgot the seal', 'He asked for too much'], a: 0, why: 'He read the time off the cuckoo and thought nothing of it. She is fast, but she is honest.' },
+        { q: 'Why did he do it?', opts: ['For a share of the will', 'The factory was paying him', 'He was in love with Lisel', 'To punish Konrad'], a: 1, why: 'Ten thousand francs, on the day the shop was sold.' }],
+      done: ['The cuckoo has the last word', 'Herr Fuchs opens his mouth to explain. Before he can say anything, the little door flies open above his head.'] },
+  ],
+  ending: ['He had found the old man dead at his bench, seen his chance, and written down the time like the careful man he was.', 'Lisel kept the shop. All the clocks agree now, except one. She runs ten minutes fast, and nobody is allowed to touch her.'],
+} satisfies Case as Case

@@ -1,0 +1,40 @@
+{
+  "name": "midnight-casebook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"tsx watch server/index.ts\" \"vite\"",
+    "build": "tsc --noEmit && vite build",
+    "start": "tsx server/index.ts",
+    "test": "tsx server/check.ts",
+    "test:online": "tsx server/robot.ts",
+    "robot": "tsx server/robot.ts",
+    "two-servers": "tsx server/two-servers.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^6.0.1",
+    "@fontsource/abril-fatface": "^6.0.0",
+    "ioredis": "^6.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@types/ioredis-mock": "^8.2.9",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "ioredis-mock": "^9.0.0",
+    "typescript": "5.9",
+    "vite": "^8.4.6"
+  }
+}
