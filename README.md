@@ -16,11 +16,11 @@ Open http://localhost:3000. While changing the code, use `npm run dev` and open 
 
 1. Push this folder to a GitHub repository.
 2. In Vercel, choose **Add New > Project** and import the repository. The settings are already in `vercel.json`.
-3. In the project's **Storage** tab, add **Upstash for Redis** in the Mumbai region and connect it to Production. This sets `REDIS_URL`.
+3. In the project's **Storage** tab, add **Upstash for Redis** in the Singapore region and connect it to Production. This sets `REDIS_URL`.
 4. Redeploy, then open `/api/health`. It must say `"storage":"redis"`. If it says `memory`, friends may not find each other's rooms.
 5. Share the production address. Preview addresses can ask visitors to sign in to Vercel.
 
-Vercel ends every live connection after 5 minutes on its free plan. The game reconnects by itself and keeps everyone's place. The server region is Mumbai (`bom1` in `vercel.json`); keep the database in the same region.
+Vercel ends every live connection after 5 minutes on its free plan. The game reconnects by itself and keeps everyone's place. The server region is Singapore (`sin1` in `vercel.json`); keep the database in the same region.
 
 Any host that runs plain Node.js also works: build with `npm install && npm run build`, start with `npm start`. Without `REDIS_URL`, rooms are saved in `data/`.
 
